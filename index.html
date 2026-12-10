@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<!-- NELO by Kynrobotics -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NELO – Kynrobotics</title>
+<meta name="description" content="NELO – der humanoide Roboter von Kynrobotics. Hände, die verstehen.">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/brand/kynrobotics_favicon_64.png">
+<link rel="apple-touch-icon" href="assets/brand/kynrobotics_favicon_256.png">
+<style>
+:root{
+  --navy:#121f3b; --deep:#0a1226; --ink:#050a16;
+  --sky:#8ab8ee; --sky2:#5f95d6; --white:#fff; --mut:#9aa7bd;
+  --line:rgba(138,184,238,.18);
+  /* Systemschriften: werden vom Gerät des Besuchers geladen, keine Verbindung zu Drittanbietern */
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--white);font-family:var(--font);font-weight:300;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{width:min(1240px,100% - 32px);margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--sky);font-weight:600}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:clamp(36px,6vw,88px)}
+h3{font-size:clamp(22px,2.4vw,32px)}
+.lead{font-size:clamp(17px,1.6vw,21px);color:var(--mut);max-width:560px}
+
+/* ---------- Platzhalter-Bildflächen ---------- */
+.ph{position:relative;overflow:hidden;background:
+  radial-gradient(120% 90% at 30% 20%,rgba(138,184,238,.22),transparent 55%),
+  radial-gradient(90% 80% at 80% 90%,rgba(95,149,214,.18),transparent 60%),
+  linear-gradient(160deg,#16264a,#070d1d)}
+.ph::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.05) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 4.5s infinite}
+.ph::after{content:attr(data-label);position:absolute;left:16px;bottom:14px;right:16px;font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.45);font-family:ui-monospace,Consolas,monospace}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.ph .sil{position:absolute;inset:0;margin:auto;opacity:.5}
+.ph img.fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph.has-img::before,.ph.has-img::after{display:none}
+.brand img{height:34px;width:auto}
+
+/* ---------- Navigation ---------- */
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .35s,backdrop-filter .35s,border-color .35s;border-bottom:1px solid transparent}
+#nav.solid{background:rgba(5,10,22,.82);backdrop-filter:blur(14px);border-color:var(--line)}
+#nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;letter-spacing:-.01em}
+.brand b{font-weight:800}.brand span{color:var(--sky);font-weight:300}
+.menu{display:flex;gap:32px;align-items:center;font-size:14px}
+.menu a{opacity:.8;transition:opacity .2s}.menu a:hover{opacity:1}
+.lang{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--mut);font:600 12px var(--font);padding:6px 12px;cursor:pointer;letter-spacing:.1em}
+.lang button.on{background:var(--sky);color:var(--navy)}
+.cta{border:1px solid var(--sky);border-radius:30px;padding:9px 20px;color:var(--sky);font-weight:600}
+.cta:hover{background:var(--sky);color:var(--navy)}
+#burger{display:none;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+
+/* ---------- Hero ---------- */
+#hero{height:100svh;min-height:600px;position:relative;display:flex;align-items:flex-end;overflow:hidden}
+#hero .ph{position:absolute;inset:0}
+#hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,22,.25) 0%,rgba(5,10,22,0) 40%,rgba(5,10,22,.92) 100%)}
+.hero-in{position:relative;z-index:2;padding-bottom:9vh}
+.hero-title{font-size:clamp(96px,22vw,340px);font-weight:800;letter-spacing:-.06em;line-height:.8;background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.35));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-claim{font-size:clamp(22px,3vw,40px);font-weight:300;margin-top:18px}
+.scroll-hint{position:absolute;right:16px;bottom:9vh;z-index:2;font-size:11px;letter-spacing:.3em;color:var(--mut);writing-mode:vertical-rl}
+.scroll-hint::after{content:"";display:block;width:1px;height:60px;background:var(--sky);margin:12px auto 0;animation:drip 2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- Statement ---------- */
+#statement{padding:28vh 0}
+.statement{font-size:clamp(34px,5.6vw,84px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:1100px}
+.statement .w{opacity:.12;transition:opacity .2s}
+
+/* ---------- Sticky-Sektionen ---------- */
+.pin{position:relative;height:100svh;overflow:hidden}
+.pin .ph{position:absolute;inset:0}
+.pin .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,10,22,.9) 0%,rgba(5,10,22,.35) 55%,transparent)}
+.pin .txt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.frame{position:absolute;right:16px;top:90px;font:11px ui-monospace,Consolas,monospace;color:var(--sky);opacity:.7}
+.steps{position:relative;height:340px;max-width:560px}
+.step{position:absolute;inset:0;opacity:0;transform:translateY(30px)}
+.step:first-child{opacity:1;transform:none}
+.step h3{margin:14px 0 14px}
+
+/* ---------- Kennzahlen ---------- */
+#numbers{padding:22vh 0;background:linear-gradient(180deg,var(--ink),var(--navy) 50%,var(--ink))}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:56px}
+.num{background:var(--ink);padding:44px 28px}
+.num .v{font-size:clamp(52px,6vw,96px);font-weight:800;letter-spacing:-.04em;color:var(--sky);line-height:1}
+.num .v small{font-size:.4em;font-weight:600;margin-left:4px;color:#fff}
+.num .l{margin-top:14px;color:var(--mut);font-size:15px}
+
+/* ---------- Split / Zwei Arme ---------- */
+#bimanual{padding:16vh 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px}
+.split .ph{aspect-ratio:4/5;border-radius:6px}
+
+/* ---------- Feature-Bild breit ---------- */
+.feature{padding:16vh 0}
+.feature .media{aspect-ratio:21/9;border-radius:6px;margin-top:56px}
+.feature .media.tall{aspect-ratio:16/9}
+.hud{position:absolute;border:1.5px solid var(--sky);border-radius:4px;opacity:0}
+.hud span{position:absolute;top:-22px;left:-1px;background:var(--sky);color:var(--navy);font:600 10px var(--font);padding:2px 6px;letter-spacing:.08em}
+.force{position:absolute;height:2px;background:linear-gradient(90deg,transparent,var(--sky));transform-origin:left;transform:scaleX(0)}
+.two-col{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:end}
+
+/* ---------- Explosionsansicht ---------- */
+#explode .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mod{position:absolute;border:1px solid var(--line);background:linear-gradient(160deg,rgba(138,184,238,.16),rgba(138,184,238,.03));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--sky)}
+#explode .txt{top:auto;bottom:10vh;transform:none}
+
+/* ---------- Einsatzfelder (horizontal) ---------- */
+#fields{height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.track{display:flex;gap:20px;padding:56px 16px 0 max(16px,calc((100vw - 1240px)/2));width:max-content}
+.card{width:min(440px,78vw);flex:0 0 auto}
+.card .ph{aspect-ratio:3/4;border-radius:6px}
+.card h3{margin:22px 0 8px}
+.card p{color:var(--mut)}
+
+/* ---------- Technische Daten ---------- */
+#specs{padding:18vh 0}
+.spec{display:grid;grid-template-columns:repeat(2,1fr);column-gap:64px;margin-top:56px}
+.spec div{display:flex;justify-content:space-between;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.spec dt{color:var(--mut)}
+.spec dd{font-weight:600;text-align:right}
+.fine{margin-top:28px;font-size:12px;color:var(--mut)}
+
+/* ---------- Kontakt ---------- */
+#contact{padding:18vh 0;background:radial-gradient(80% 60% at 50% 100%,rgba(138,184,238,.18),transparent 70%)}
+.aud{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.aud a{display:block;border:1px solid var(--line);border-radius:6px;padding:32px;transition:border-color .25s,background .25s}
+.aud a:hover{border-color:var(--sky);background:rgba(138,184,238,.06)}
+.aud h3{font-size:24px;margin-bottom:10px}
+.aud p{color:var(--mut);margin-bottom:24px}
+.aud .go{color:var(--sky);font-weight:600}
+
+footer{border-top:1px solid var(--line);padding:48px 0;font-size:13px;color:var(--mut)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:24px}
+
+/* ---------- Reveal-Fallback ---------- */
+.rv{opacity:1}
+.js .rv{opacity:0;transform:translateY(40px)}
+
+@media(max-width:860px){
+  .menu{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:18px;padding:24px 16px;background:rgba(5,10,22,.96);border-bottom:1px solid var(--line)}
+  body.open .menu{display:flex}
+  #burger{display:block}
+  .nums{grid-template-columns:1fr 1fr}
+  .split,.two-col,.aud,.spec{grid-template-columns:1fr}
+  .two-col{gap:24px}
+  .num{padding:32px 18px}
+  .feature .media{aspect-ratio:4/3}
+  .pin .ov{background:linear-gradient(180deg,rgba(5,10,22,.2),rgba(5,10,22,.92) 70%)}
+  .pin .txt{top:auto;bottom:8vh;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.ph::before,.scroll-hint::after{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+<header id="nav">
+  <div class="wrap">
+    <a href="#hero" class="brand"><img src="assets/brand/kynrobotics_logo_dark.png" alt="Kynrobotics" width="120" height="34"></a>
+    <nav class="menu">
+      <a href="#hand" data-i18n="nav1"></a>
+      <a href="#feel" data-i18n="nav2"></a>
+      <a href="#fields" data-i18n="nav3"></a>
+      <a href="#specs" data-i18n="nav4"></a>
+      <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+      <a href="#contact" class="cta" data-i18n="navCta"></a>
+    </nav>
+    <button id="burger" aria-label="Menü">☰</button>
+  </div>
+</header>
+
+<!-- ================= 1 HERO ================= -->
+<section id="hero">
+  <div class="ph has-img" id="heroMedia" data-asset="hero.webm / hero.mp4 (Zwischenstand: vision_nelo3.png)">
+    <img class="fill" src="assets/img/vision_nelo3.png" alt="NELO, humanoider Roboter, greift mit beiden Händen einen Metallwürfel" style="object-position:50% 30%">
+  </div>
+  <div class="shade"></div>
+  <div class="wrap hero-in">
+    <div class="eyebrow" data-i18n="heroEyebrow"></div>
+    <h1 class="hero-title">NELO</h1>
+    <p class="hero-claim" data-i18n="heroClaim"></p>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- ================= 2 STATEMENT ================= -->
+<section id="statement">
+  <div class="wrap"><p class="statement" data-i18n="statement" data-split></p></div>
+</section>
+
+<!-- ================= 3 DIE HAND (Scroll-Sequenz) ================= -->
+<section id="hand" class="pin">
+  <div class="ph has-img" data-asset="hand/frame_001…120.webp (Zwischenstand: vision_nelo2.png)"><img class="fill" src="assets/img/vision_nelo2.png" alt="Nahaufnahme der Roboterhand von NELO" style="object-position:70% 50%"></div>
+  <div class="ov"></div>
+  <div class="frame" id="handFrame">FRAME 001 / 120</div>
+  <div class="wrap txt">
+    <div class="steps">
+      <div class="step"><div class="eyebrow" data-i18n="handEy"></div><h2 data-i18n="handH"></h2><p class="lead" data-i18n="handP1"></p></div>
+      <div class="step"><div class="eyebrow">20 DOF</div><h3 data-i18n="handH2"></h3><p class="lead" data-i18n="handP2"></p></div>
+      <div class="step"><div class="eyebrow" data-i18n="handEy3"></div><h3 data-i18n="handH3"></h3><p class="lead" data-i18n="handP3"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 HANDGELENK ================= -->
+<section class="feature" id="wrist">
+  <div class="wrap">
+    <div class="two-col rv">
+      <div><div class="eyebrow" data-i18n="wristEy"></div><h2 data-i18n="wristH"></h2></div>
+      <p class="lead" data-i18n="wristP"></p>
+    </div>
+    <div class="ph media rv has-img" id="wristMedia" data-asset="wrist.webm (Zwischenstand: vision_nelo.png)"><img class="fill" src="assets/img/vision_nelo.png" alt="NELO-Arm greift nach einem Metallwürfel" style="object-position:50% 55%"></div>
+  </div>
+</section>
+
+<!-- ================= 5 KENNZAHLEN ================= -->
+<section id="numbers">
+  <div class="wrap">
+    <div class="eyebrow rv" data-i18n="numEy"></div>
+    <h2 class="rv" data-i18n="numH"></h2>
+    <div class="nums">
+      <div class="num rv"><div class="v"><span data-count="7">0</span></div><div class="l" data-i18n="n1"></div></div>
+      <div class="num rv"><div class="v"><span data-count="20">0</span></div><div class="l" data-i18n="n2"></div></div>
+      <div class="num rv"><div class="v"><span data-count="5">0</span><small>kg</small></div><div class="l" data-i18n="n3"></div></div>
+      <div class="num rv"><div class="v">±<span data-count="0.15" data-dec="2">0</span><small>mm</small></div><div class="l" data-i18n="n4"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 ZWEI ARME ================= -->
+<section id="bimanual">
+  <div class="wrap">
+    <div class="two-col rv">
+      <div><div class="eyebrow" data-i18n="biEy"></div><h2 data-i18n="biH"></h2></div>
+      <p class="lead" data-i18n="biP"></p>
+    </div>
+    <div class="split">
+      <div class="ph" id="splitL" data-asset="bimanual_left.webp" data-label="BILD · linke Hand hält ein Werkstück · bimanual_left.webp"></div>
+      <div class="ph" id="splitR" data-asset="bimanual_right.webp" data-label="BILD · rechte Hand setzt ein Teil ein (Bajonett) · bimanual_right.webp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7 FÜHLEN ================= -->
+<section class="feature" id="feel">
+  <div class="wrap">
+    <div class="two-col rv">
+      <div><div class="eyebrow" data-i18n="feelEy"></div><h2 data-i18n="feelH"></h2></div>
+      <p class="lead" data-i18n="feelP"></p>
+    </div>
+    <div class="ph media tall" id="feelMedia" data-asset="feel.webm" data-label="VIDEO · Mensch legt die Hand auf NELOs Unterarm, der Arm weicht sanft aus · feel.webm">
+      <div class="force" style="left:30%;top:46%;width:30%"></div>
+      <div class="force" style="left:34%;top:54%;width:22%"></div>
+      <div class="force" style="left:28%;top:62%;width:26%"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8 SEHEN & LERNEN ================= -->
+<section class="feature" id="learn">
+  <div class="wrap">
+    <div class="two-col rv">
+      <div><div class="eyebrow" data-i18n="learnEy"></div><h2 data-i18n="learnH"></h2></div>
+      <p class="lead" data-i18n="learnP"></p>
+    </div>
+    <div class="ph media" id="learnMedia" data-asset="learn.webp" data-label="BILD · Kamerasicht auf einen Arbeitstisch mit Objekten · Erkennungsrahmen werden per Code eingeblendet · learn.webp">
+      <div class="hud" style="left:14%;top:30%;width:16%;height:34%"><span>CUP 0.97</span></div>
+      <div class="hud" style="left:42%;top:42%;width:12%;height:24%"><span>CUBE 0.99</span></div>
+      <div class="hud" style="left:64%;top:22%;width:20%;height:46%"><span>TOOL 0.94</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9 EXPLOSIONSANSICHT ================= -->
+<section id="explode" class="pin">
+  <div class="stage" id="stage">
+    <div class="mod" data-x="0" data-y="-230" style="width:120px;height:110px" data-i18n="m1"></div>
+    <div class="mod" data-x="0" data-y="-60" style="width:190px;height:170px" data-i18n="m2"></div>
+    <div class="mod" data-x="-300" data-y="-80" style="width:120px;height:140px" data-i18n="m3"></div>
+    <div class="mod" data-x="300" data-y="-80" style="width:120px;height:140px" data-i18n="m3"></div>
+    <div class="mod" data-x="-420" data-y="110" style="width:110px;height:100px" data-i18n="m4"></div>
+    <div class="mod" data-x="420" data-y="110" style="width:110px;height:100px" data-i18n="m4"></div>
+    <div class="mod" data-x="0" data-y="170" style="width:170px;height:120px" data-i18n="m5"></div>
+  </div>
+  <div class="frame" data-i18n="explodeNote"></div>
+  <div class="wrap txt">
+    <div class="eyebrow" data-i18n="exEy"></div>
+    <h2 data-i18n="exH"></h2>
+  </div>
+</section>
+
+<!-- ================= 10 EINSATZFELDER ================= -->
+<section id="fields">
+  <div class="wrap"><div class="eyebrow" data-i18n="fEy"></div><h2 data-i18n="fH"></h2></div>
+  <div class="track" id="track">
+    <article class="card"><div class="ph" data-label="BILD · Montage · fields_assembly.webp"></div><h3 data-i18n="f1"></h3><p data-i18n="f1p"></p></article>
+    <article class="card"><div class="ph" data-label="BILD · Labor · fields_lab.webp"></div><h3 data-i18n="f2"></h3><p data-i18n="f2p"></p></article>
+    <article class="card"><div class="ph" data-label="BILD · Logistik · fields_logistics.webp"></div><h3 data-i18n="f3"></h3><p data-i18n="f3p"></p></article>
+    <article class="card"><div class="ph" data-label="BILD · Service · fields_service.webp"></div><h3 data-i18n="f4"></h3><p data-i18n="f4p"></p></article>
+    <article class="card"><div class="ph" data-label="BILD · Forschung · fields_research.webp"></div><h3 data-i18n="f5"></h3><p data-i18n="f5p"></p></article>
+  </div>
+</section>
+
+<!-- ================= 11 TECHNISCHE DATEN ================= -->
+<section id="specs">
+  <div class="wrap">
+    <div class="eyebrow rv" data-i18n="sEy"></div>
+    <h2 class="rv" data-i18n="sH"></h2>
+    <dl class="spec rv">
+      <div><dt data-i18n="s1"></dt><dd data-i18n="s1v"></dd></div>
+      <div><dt data-i18n="s2"></dt><dd data-i18n="s2v"></dd></div>
+      <div><dt data-i18n="s3"></dt><dd>5 kg</dd></div>
+      <div><dt data-i18n="s4"></dt><dd>~680 mm</dd></div>
+      <div><dt data-i18n="s5"></dt><dd>± 0,15 mm</dd></div>
+      <div><dt data-i18n="s6"></dt><dd data-i18n="s6v"></dd></div>
+      <div><dt data-i18n="s7"></dt><dd data-i18n="s7v"></dd></div>
+      <div><dt data-i18n="s8"></dt><dd data-i18n="s8v"></dd></div>
+      <div><dt data-i18n="s9"></dt><dd>ROS 2</dd></div>
+      <div><dt data-i18n="s10"></dt><dd>ISO 10218 / ISO/TS 15066</dd></div>
+    </dl>
+    <p class="fine" data-i18n="fine"></p>
+  </div>
+</section>
+
+<!-- ================= 12 KONTAKT ================= -->
+<section id="contact">
+  <div class="wrap">
+    <div class="eyebrow rv" data-i18n="cEy"></div>
+    <h2 class="rv" data-i18n="cH"></h2>
+    <div class="aud">
+      <a class="rv" href="mailto:invest@kynrobotics.de"><h3 data-i18n="c1"></h3><p data-i18n="c1p"></p><span class="go" data-i18n="c1g"></span></a>
+      <a class="rv" href="mailto:pilot@kynrobotics.de"><h3 data-i18n="c2"></h3><p data-i18n="c2p"></p><span class="go" data-i18n="c2g"></span></a>
+      <a class="rv" href="mailto:jobs@kynrobotics.de"><h3 data-i18n="c3"></h3><p data-i18n="c3p"></p><span class="go" data-i18n="c3g"></span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Kynrobotics GmbH</span>
+    <nav><a href="impressum.html" data-i18n="imp"></a><a href="datenschutz.html" data-i18n="priv"></a></nav>
+  </div>
+</footer>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script>
+'use strict';
+/* ====================== TEXTE DE / EN ====================== */
+var I18N={
+de:{
+ nav1:'Hand',nav2:'Technologie',nav3:'Einsatz',nav4:'Daten',navCta:'Kontakt',
+ heroEyebrow:'Der humanoide Roboter von Kynrobotics',heroClaim:'Hände, die verstehen.',
+ statement:'Ein Roboter ist nur so gut wie seine Hände. Deshalb haben wir mit ihnen angefangen.',
+ handEy:'Die Hand',handH:'Gemacht, um zu begreifen.',handP1:'Fünf Finger. Jeder einzelne beweglich wie Ihrer. NELO greift nicht einfach zu – NELO fasst an.',
+ handH2:'Zwanzig Gelenke je Hand.',handP2:'Vom feinen Spitzgriff bis zum festen Faustgriff: NELO wählt den Griff, den die Aufgabe verlangt.',
+ handEy3:'Fingerspitzengefühl',handH3:'Kraft, genau dosiert.',handP3:'Ein rohes Ei. Ein Schraubenschlüssel. Für NELO ein Unterschied, den es spürt.',
+ wristEy:'Das Handgelenk',wristH:'Wo Geschick entsteht.',wristP:'Ein Objekt in der Hand drehen, ohne es abzulegen – was für uns selbstverständlich ist, ist für Roboter die Königsdisziplin. NELO beherrscht sie.',
+ numEy:'In Zahlen',numH:'Präzision, die man sieht.',
+ n1:'Freiheitsgrade pro Arm – wie beim menschlichen Arm',n2:'Gelenke in jeder Hand',n3:'Traglast pro Arm',n4:'Wiederholgenauigkeit',
+ biEy:'Zwei Hände',biH:'Eine Aufgabe.',biP:'Halten und fügen, übergeben und ausrichten. NELO arbeitet mit beiden Händen zugleich – so, wie Menschen es tun.',
+ feelEy:'Fühlen',feelH:'Stark. Und sanft.',feelP:'Kraftsensoren im Handgelenk und eine nachgiebige Regelung lassen NELO spüren, was es berührt – und nachgeben, wenn ein Mensch im Weg ist.',
+ learnEy:'Sehen & Lernen',learnH:'Zeigen Sie es einmal.',learnP:'NELO erkennt Objekte, versteht Anweisungen und lernt neue Aufgaben, indem man sie ihm vormacht.',
+ m1:'Wahrnehmung',m2:'Rumpf',m3:'Arm · 7 DOF',m4:'Hand · 20 DOF',m5:'Plattform',
+ explodeNote:'PLATZHALTER · später gerenderte Explosionsansicht (ohne Wrist-Details)',
+ exEy:'Architektur',exH:'Modular gedacht. Bis ins letzte Gelenk.',
+ fEy:'Einsatzfelder',fH:'Wo Hände gebraucht werden.',
+ f1:'Montage',f1p:'Feinfühliges Fügen, Stecken und Verschrauben – auch bei kleinen Losgrößen.',
+ f2:'Labor',f2p:'Proben, Pipetten, Gefäße: präzise Handgriffe, rund um die Uhr reproduzierbar.',
+ f3:'Logistik',f3p:'Greifen, was nicht genormt ist – vom Karton bis zum Einzelteil.',
+ f4:'Service',f4p:'Unterstützung dort, wo Menschen arbeiten – sicher und rücksichtsvoll.',
+ f5:'Forschung',f5p:'Eine offene Plattform für Geschicklichkeit, Lernen und Mensch-Roboter-Kollaboration.',
+ sEy:'Technische Daten',sH:'Das Wesentliche.',
+ s1:'Arme',s1v:'2 × 7 Freiheitsgrade',s2:'Hände',s2v:'5 Finger, 20 Gelenke je Hand',s3:'Traglast je Arm',s4:'Reichweite',s5:'Wiederholgenauigkeit',
+ s6:'Sensorik',s6v:'6-Achs-Kraft-/Momentsensor, Absolutgeber',s7:'Regelung',s7v:'Position, Drehmoment, Impedanz',s8:'Wahrnehmung',s8v:'RGB-D-Kameras',s9:'Software',s10:'Sicherheit (ausgelegt auf)',
+ fine:'Abbildungen sind Visualisierungen. Technische Daten sind Zielwerte und können sich im Laufe der Entwicklung ändern.',
+ cEy:'Kontakt',cH:'Gestalten Sie die Zukunft mit uns.',
+ c1:'Investoren',c1p:'Erfahren Sie mehr über unsere Vision und die nächsten Schritte.',c1g:'Gespräch anfragen →',
+ c2:'Pilotpartner',c2p:'Sie haben eine Aufgabe, die Hände braucht? Testen Sie NELO als einer der Ersten.',c2g:'Early Access →',
+ c3:'Karriere',c3p:'Wir suchen Menschen, die Robotern das Greifen beibringen wollen.',c3g:'Offene Stellen →',
+ imp:'Impressum',priv:'Datenschutz'
+},
+en:{
+ nav1:'Hand',nav2:'Technology',nav3:'Applications',nav4:'Specs',navCta:'Contact',
+ heroEyebrow:'The humanoid robot by Kynrobotics',heroClaim:'Hands that understand.',
+ statement:'A robot is only as good as its hands. That is why we started with them.',
+ handEy:'The hand',handH:'Made to grasp.',handP1:'Five fingers, each as agile as yours. NELO does not just grab – NELO handles.',
+ handH2:'Twenty joints per hand.',handP2:'From a delicate pinch to a firm power grip: NELO chooses the grasp the task demands.',
+ handEy3:'Fine touch',handH3:'Force, precisely measured.',handP3:'A raw egg. A wrench. For NELO, a difference it can feel.',
+ wristEy:'The wrist',wristH:'Where dexterity begins.',wristP:'Turning an object in your hand without putting it down – effortless for us, the ultimate discipline for robots. NELO masters it.',
+ numEy:'In numbers',numH:'Precision you can see.',
+ n1:'degrees of freedom per arm – like a human arm',n2:'joints in every hand',n3:'payload per arm',n4:'repeatability',
+ biEy:'Two hands',biH:'One task.',biP:'Holding and joining, handing over and aligning. NELO works with both hands at once – just like people do.',
+ feelEy:'Feel',feelH:'Strong. And gentle.',feelP:'Force sensors in the wrist and compliant control let NELO feel what it touches – and yield when a person is in the way.',
+ learnEy:'See & learn',learnH:'Show it once.',learnP:'NELO recognises objects, understands instructions and learns new tasks by being shown.',
+ m1:'Perception',m2:'Torso',m3:'Arm · 7 DOF',m4:'Hand · 20 DOF',m5:'Platform',
+ explodeNote:'PLACEHOLDER · rendered exploded view to follow (no wrist details)',
+ exEy:'Architecture',exH:'Modular by design. Down to the last joint.',
+ fEy:'Applications',fH:'Wherever hands are needed.',
+ f1:'Assembly',f1p:'Sensitive joining, plugging and fastening – even in small batches.',
+ f2:'Laboratory',f2p:'Samples, pipettes, vessels: precise handling, reproducible around the clock.',
+ f3:'Logistics',f3p:'Grasping what is not standardised – from boxes to single parts.',
+ f4:'Service',f4p:'Support where people work – safe and considerate.',
+ f5:'Research',f5p:'An open platform for dexterity, learning and human-robot collaboration.',
+ sEy:'Specifications',sH:'The essentials.',
+ s1:'Arms',s1v:'2 × 7 degrees of freedom',s2:'Hands',s2v:'5 fingers, 20 joints per hand',s3:'Payload per arm',s4:'Reach',s5:'Repeatability',
+ s6:'Sensing',s6v:'6-axis force/torque sensor, absolute encoders',s7:'Control',s7v:'Position, torque, impedance',s8:'Perception',s8v:'RGB-D cameras',s9:'Software',s10:'Safety (designed for)',
+ fine:'Images are visualisations. Specifications are target values and may change during development.',
+ cEy:'Contact',cH:'Shape the future with us.',
+ c1:'Investors',c1p:'Learn more about our vision and what comes next.',c1g:'Request a meeting →',
+ c2:'Pilot partners',c2p:'Have a task that needs hands? Be among the first to test NELO.',c2g:'Early access →',
+ c3:'Careers',c3p:'We are looking for people who want to teach robots to grasp.',c3g:'Open positions →',
+ imp:'Imprint',priv:'Privacy'
+}};
+
+var lang='de';
+var anim=!!(window.gsap&&window.ScrollTrigger)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(anim)gsap.registerPlugin(ScrollTrigger);
+function setLang(l){
+  lang=I18N[l]?l:'de';document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var t=I18N[lang][el.dataset.i18n];if(t==null)return;
+    if(el.hasAttribute('data-split')){
+      el.innerHTML=t.split(' ').map(function(w){return '<span class="w">'+w+'</span>';}).join(' ');
+    }else el.textContent=t;});
+  document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.lang===lang);});
+  try{localStorage.setItem('nelo_lang',lang);}catch(e){}
+  if(anim){wordReveal();ScrollTrigger.refresh();}
+  else document.querySelectorAll('#statement .w').forEach(function(w){w.style.opacity=1;});
+}
+var saved=null;try{saved=localStorage.getItem('nelo_lang');}catch(e){}
+setLang(saved||((navigator.language||'de').slice(0,2)==='de'?'de':'en'));
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){setLang(b.dataset.lang);};});
+document.getElementById('burger').onclick=function(){document.body.classList.toggle('open');};
+document.querySelectorAll('.menu a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('open');});});
+
+/* Navigation wird beim Scrollen dunkel */
+var nav=document.getElementById('nav');
+window.addEventListener('scroll',function(){nav.classList.toggle('solid',window.scrollY>40);},{passive:true});
+
+/* ====================== ANIMATIONEN ====================== */
+var wordTween=null;
+function wordReveal(){
+  if(wordTween){wordTween.scrollTrigger&&wordTween.scrollTrigger.kill();wordTween.kill();}
+  wordTween=gsap.to('#statement .w',{opacity:1,stagger:.1,ease:'none',
+    scrollTrigger:{trigger:'#statement',start:'top 70%',end:'bottom 70%',scrub:true}});
+}
+
+if(anim){
+  document.documentElement.classList.add('js');
+
+  /* 1 Hero: Bild zoomt beim Wegscrollen, Titel hebt sich */
+  gsap.from('.hero-title',{yPercent:30,opacity:0,duration:1.4,ease:'power3.out'});
+  gsap.from('.hero-claim,#hero .eyebrow',{y:24,opacity:0,duration:1.2,delay:.5,ease:'power3.out'});
+  gsap.to('#heroMedia',{scale:1.18,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('.hero-in',{yPercent:-40,opacity:0,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+
+  /* 2 Statement: Wörter leuchten nacheinander auf */
+  wordReveal();
+
+  /* 3 Hand: angeheftet, Frame-Zähler + Textschritte */
+  var steps=gsap.utils.toArray('#hand .step');
+  var tlHand=gsap.timeline({scrollTrigger:{trigger:'#hand',start:'top top',end:'+=250%',pin:true,scrub:true,
+    onUpdate:function(s){var f=Math.max(1,Math.round(s.progress*120));
+      document.getElementById('handFrame').textContent='FRAME '+String(f).padStart(3,'0')+' / 120';}}});
+  tlHand.to('#hand .ph',{scale:1.25,ease:'none',duration:3},0);
+  steps.forEach(function(st,i){
+    if(i===0)return;
+    tlHand.to(steps[i-1],{opacity:0,y:-30,duration:.4},i-.2)
+          .to(st,{opacity:1,y:0,duration:.4},i);});
+
+  /* Allgemeine Einblendungen */
+  gsap.utils.toArray('.rv').forEach(function(el){
+    gsap.to(el,{opacity:1,y:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%'}});});
+
+  /* 4 Handgelenk: Bild öffnet sich von schmal auf breit */
+  gsap.fromTo('#wristMedia',{clipPath:'inset(12% 22% 12% 22% round 6px)'},{clipPath:'inset(0% 0% 0% 0% round 6px)',ease:'none',
+    scrollTrigger:{trigger:'#wristMedia',start:'top 90%',end:'center 55%',scrub:true}});
+
+  /* 5 Zahlen zählen hoch */
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var end=parseFloat(el.dataset.count),dec=parseInt(el.dataset.dec||'0',10),o={v:0};
+    gsap.to(o,{v:end,duration:1.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'},
+      onUpdate:function(){el.textContent=o.v.toFixed(dec).replace('.',lang==='de'?',':'.');}});});
+
+  /* 6 Zwei Arme: Bilder gleiten zusammen */
+  gsap.from('#splitL',{xPercent:-25,opacity:.2,ease:'none',scrollTrigger:{trigger:'#bimanual .split',start:'top 95%',end:'center 60%',scrub:true}});
+  gsap.from('#splitR',{xPercent:25,opacity:.2,ease:'none',scrollTrigger:{trigger:'#bimanual .split',start:'top 95%',end:'center 60%',scrub:true}});
+
+  /* 7 Fühlen: Kraftlinien */
+  gsap.to('#feelMedia .force',{scaleX:1,stagger:.15,duration:1.2,ease:'power2.out',scrollTrigger:{trigger:'#feelMedia',start:'top 70%'}});
+
+  /* 8 Lernen: Erkennungsrahmen */
+  gsap.fromTo('#learnMedia .hud',{opacity:0,scale:1.3},{opacity:1,scale:1,stagger:.25,duration:.6,ease:'back.out(2)',scrollTrigger:{trigger:'#learnMedia',start:'top 65%'}});
+
+  /* 9 Explosionsansicht: Module fahren auseinander */
+  var mods=gsap.utils.toArray('#stage .mod');
+  var sc=Math.min(1,window.innerWidth/1100);
+  var tlEx=gsap.timeline({scrollTrigger:{trigger:'#explode',start:'top top',end:'+=200%',pin:true,scrub:true}});
+  mods.forEach(function(m){
+    tlEx.fromTo(m,{x:0,y:0,scale:.6,opacity:.4},{x:parseFloat(m.dataset.x)*sc,y:parseFloat(m.dataset.y)*sc,scale:sc,opacity:1,ease:'power2.inOut',duration:1},0);});
+  tlEx.from('#explode .txt',{opacity:0,y:40,duration:.4},.6);
+
+  /* 10 Einsatzfelder: horizontal scrollen */
+  var track=document.getElementById('track');
+  gsap.to(track,{x:function(){return -(track.scrollWidth-window.innerWidth);},ease:'none',
+    scrollTrigger:{trigger:'#fields',start:'top top',end:function(){return '+='+(track.scrollWidth-window.innerWidth);},pin:true,scrub:true,invalidateOnRefresh:true}});
+}else{
+  /* Ohne GSAP: Explosionsansicht statisch auffächern */
+  document.querySelectorAll('#stage .mod').forEach(function(m){
+    var sc=Math.min(1,window.innerWidth/1100);
+    m.style.transform='translate('+m.dataset.x*sc+'px,'+m.dataset.y*sc+'px) scale('+sc+')';});
+  document.querySelectorAll('[data-count]').forEach(function(el){el.textContent=String(el.dataset.count).replace('.',',');});
+  document.querySelectorAll('#statement .w').forEach(function(w){w.style.opacity=1;});
+}
+</script>
+</body>
+</html>
